@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/video_service.dart';
+import '../services/banner_service.dart';
 import '../utils/app_colors.dart';
 import '../widgets/category_banner.dart';
 import '../widgets/video_card.dart';
+import '../widgets/dashboard_banner.dart';
 import 'feed_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -55,6 +57,8 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         foregroundColor: AppColors.textPrimary,
+        automaticallyImplyLeading: false,
+        leading: null,
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
@@ -83,36 +87,58 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: const CategoryBanner(),
               ),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: videos.isEmpty
-                      ? const Center(
-                          child: Text(
-                            'No videos available for this category',
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 16,
-                            ),
-                          ),
-                        )
-                      : GridView.builder(
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            childAspectRatio: 0.75,
-                            crossAxisSpacing: 16,
-                            mainAxisSpacing: 16,
-                          ),
-                          itemCount: videos.length,
-                          itemBuilder: (context, index) {
-                            return VideoCard(
-                              video: videos[index],
-                              onTap: () => _onVideoTap(
-                                videoService.videos.indexOf(videos[index]),
-                              ),
-                            );
-                          },
+                child: CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: ChangeNotifierProvider(
+                        create: (context) => BannerService(),
+                        child: const DashboardBanner(
+                          height: 200,
+                          margin: EdgeInsets.all(16),
                         ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      sliver: videos.isEmpty
+                          ? SliverToBoxAdapter(
+                              child: Container(
+                                height: 200,
+                                alignment: Alignment.center,
+                                child: const Text(
+                                  'No videos available for this category',
+                                  style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : SliverGrid(
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                childAspectRatio: 0.75,
+                                crossAxisSpacing: 16,
+                                mainAxisSpacing: 16,
+                              ),
+                              delegate: SliverChildBuilderDelegate(
+                                (context, index) {
+                                  return VideoCard(
+                                    video: videos[index],
+                                    onTap: () => _onVideoTap(
+                                      videoService.videos.indexOf(videos[index]),
+                                    ),
+                                  );
+                                },
+                                childCount: videos.length,
+                              ),
+                            ),
+                    ),
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: 16),
+                    ),
+                  ],
                 ),
               ),
             ],
